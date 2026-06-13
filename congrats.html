@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>A Special Question For You 💕</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #fff0f3 0%, #fff8f0 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(216,90,48,0.12);
+    padding: 3rem 2rem 2.5rem;
+    max-width: 460px;
+    width: 92%;
+    text-align: center;
+  }
+  .scene { display: none; flex-direction: column; align-items: center; }
+  .scene.active { display: flex; }
+  .emoji-top { font-size: 58px; margin-bottom: 1.1rem; }
+  .question {
+    font-size: 22px;
+    font-weight: 600;
+    color: #2c2c2a;
+    line-height: 1.45;
+    margin-bottom: 0.5rem;
+  }
+  .sub-hint { font-size: 13px; color: #bbb; margin-bottom: 2rem; }
+  .btn-area {
+    position: relative;
+    width: 100%;
+    height: 140px;
+  }
+  .btn-yes {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 15px 48px;
+    font-size: 17px;
+    font-weight: 600;
+    border-radius: 14px;
+    border: none;
+    font-family: inherit;
+    background: #D85A30;
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(216,90,48,0.32);
+    cursor: pointer;
+    z-index: 2;
+  }
+  .btn-no {
+    position: absolute;
+    padding: 12px 32px;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    background: #f0f0f0;
+    color: #aaa;
+    cursor: pointer;
+    z-index: 1;
+    /* no transition — instant jump so it can't be tapped */
+  }
+  .progress {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 2rem;
+    justify-content: center;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f0d0c8; }
+  .dot.done { background: #D85A30; }
+  .final { display: none; flex-direction: column; align-items: center; }
+  .final.active { display: flex; }
+  .final-emoji { font-size: 76px; margin-bottom: 1rem; }
+  .final-title { font-size: 23px; font-weight: 700; color: #D85A30; line-height: 1.55; margin-bottom: 0.8rem; }
+  .final-sub { font-size: 14px; color: #999; margin-bottom: 1.2rem; }
+  .hearts { font-size: 26px; letter-spacing: 8px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="s1" class="scene active">
+    <div class="progress"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="emoji-top">💰</div>
+    <p class="question">Would you share your money with me?</p>
+    <p class="sub-hint">Choose wisely...</p>
+    <div class="btn-area" id="area1">
+      <button class="btn-yes" onclick="nextScene(2)">Yes 💕</button>
+      <button class="btn-no" id="no1">No</button>
+    </div>
+  </div>
+
+  <div id="s2" class="scene">
+    <div class="progress"><div class="dot done"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="emoji-top">🗽</div>
+    <p class="question">Would you move to New York with me?</p>
+    <p class="sub-hint">Think carefully...</p>
+    <div class="btn-area" id="area2">
+      <button class="btn-yes" onclick="nextScene(3)">Yes 💕</button>
+      <button class="btn-no" id="no2">No</button>
+    </div>
+  </div>
+
+  <div id="s3" class="scene">
+    <div class="progress"><div class="dot done"></div><div class="dot done"></div><div class="dot"></div></div>
+    <div class="emoji-top">🍳</div>
+    <p class="question">Can you cook and do the laundry?</p>
+    <p class="sub-hint">The right answer is obvious...</p>
+    <div class="btn-area" id="area3">
+      <button class="btn-yes" onclick="nextScene(4)">Yes 💕</button>
+      <button class="btn-no" id="no3">No</button>
+    </div>
+  </div>
+
+  <div id="s4" class="final">
+    <div class="final-emoji">💍</div>
+    <p class="final-title">Congratulations! 🎉<br>You are now officially qualified<br>to be my wife!</p>
+    <p class="final-sub">You passed all three tests with flying colors ✨</p>
+    <div class="hearts">❤️ 💕 💗 💖 💝</div>
+  </div>
+
+</div>
+<script>
+var noTimer = null;
+
+function randomPos(btn, area) {
+  var aw = area.offsetWidth;
+  var ah = area.offsetHeight;
+  var bw = btn.offsetWidth;
+  var bh = btn.offsetHeight;
+  var x = Math.random() * (aw - bw);
+  var y = Math.random() * (ah - bh);
+  btn.style.left = x + 'px';
+  btn.style.top  = y + 'px';
+}
+
+function startJumping(btnId, areaId) {
+  if (noTimer) { clearInterval(noTimer); noTimer = null; }
+  var btn  = document.getElementById(btnId);
+  var area = document.getElementById(areaId);
+  if (!btn || !area) return;
+
+  // place immediately
+  randomPos(btn, area);
+
+  // jump every 600ms — fast enough that tapping is nearly impossible
+  noTimer = setInterval(function() {
+    randomPos(btn, area);
+  }, 600);
+
+  // also jump on any touch/mouse near it
+  btn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    randomPos(btn, area);
+  }, { passive: false });
+  btn.addEventListener('mouseenter', function() {
+    randomPos(btn, area);
+  });
+}
+
+function nextScene(n) {
+  if (noTimer) { clearInterval(noTimer); noTimer = null; }
+  document.querySelectorAll('.scene, .final').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  if (n === 4) {
+    document.getElementById('s4').classList.add('active');
+  } else {
+    document.getElementById('s' + n).classList.add('active');
+    startJumping('no' + n, 'area' + n);
+  }
+}
+
+startJumping('no1', 'area1');
+</script>
+</body>
+</html>
